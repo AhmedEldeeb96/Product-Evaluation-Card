@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بطاقة تقييم المنتج</title>
+<style>
+  :root{
+    --navy-dark:#0b1a3d;
+    --navy:#122a5e;
+    --navy-light:#1a3a7a;
+    --gold:#f5c518;
+    --gold-soft:#ffdf7e;
+    --red:#e2432b;
+    --yellow:#f2b705;
+    --green:#2fa84f;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:24px 12px;
+    background:radial-gradient(circle at top, #14275a 0%, #060f28 100%);
+    font-family:"Tahoma","Segoe UI",Arial,sans-serif;
+    color:var(--white);
+    display:flex;
+    justify-content:center;
+  }
+  .card{
+    width:100%;
+    max-width:760px;
+    background:linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+    border:3px solid var(--gold);
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  }
+  .header{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .header h1{
+    color:var(--gold);
+    font-size:clamp(20px,4vw,28px);
+    margin:0 0 6px 0;
+    font-weight:800;
+    letter-spacing:0.5px;
+  }
+  .header p{
+    color:#cfe0ff;
+    font-size:14px;
+    margin:0 0 18px 0;
+  }
+  .table-wrap{
+    background:var(--navy-dark);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .row{
+    display:grid;
+    grid-template-columns: 1.5fr 3fr 0.9fr;
+    align-items:center;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    gap:8px;
+  }
+  .row:last-child{border-bottom:none;}
+  .row.head{
+    background:rgba(255,255,255,0.04);
+    font-weight:700;
+    color:var(--gold-soft);
+    font-size:13px;
+    padding:10px 8px;
+  }
+  .row.head .col-score, .row.head .col-crit, .row.head .col-opts{
+    text-align:center;
+  }
+  .col-crit{
+    padding:10px 8px;
+    font-weight:700;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    justify-content:flex-start;
+  }
+  .crit-num{
+    color:var(--gold);
+  }
+  .col-opts{
+    display:flex;
+    gap:6px;
+    padding:8px 4px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .opt-btn{
+    flex:1;
+    min-width:78px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    padding:8px 6px;
+    border-radius:8px;
+    border:2px solid transparent;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:700;
+    color:#0c1530;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    user-select:none;
+  }
+  .opt-btn:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.08);
+  }
+  .opt-btn .pts{
+    background:rgba(0,0,0,0.18);
+    border-radius:6px;
+    padding:0 6px;
+    font-size:11px;
+  }
+  .opt-btn.pain{ background:var(--green); color:#fff;}
+  .opt-btn.mid{ background:var(--yellow); color:#3a2a00;}
+  .opt-btn.luxury{ background:var(--red); color:#fff;}
+  .opt-btn.selected{
+    border-color:#fff;
+    box-shadow:0 0 0 3px rgba(255,255,255,0.35), 0 6px 14px rgba(0,0,0,0.4);
+    transform:translateY(-2px) scale(1.03);
+  }
+  .col-score{
+    text-align:center;
+    padding:8px;
+  }
+  .score-badge{
+    display:inline-block;
+    min-width:52px;
+    padding:8px 6px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:8px;
+    font-weight:800;
+    font-size:14px;
+    color:var(--gold-soft);
+    transition:background .2s ease, color .2s ease;
+  }
+  .score-badge.filled{
+    background:var(--gold);
+    color:#12224f;
+    border-color:var(--gold);
+  }
+  .score-badge.score-green{
+    background:var(--green);
+    color:#fff;
+    border-color:var(--green);
+  }
+  .score-badge.score-yellow{
+    background:var(--yellow);
+    color:#3a2a00;
+    border-color:var(--yellow);
+  }
+  .score-badge.score-red{
+    background:var(--red);
+    color:#fff;
+    border-color:var(--red);
+  }
+
+  .footer{
+    margin-top:18px;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:14px;
+    align-items:stretch;
+  }
+  .legend{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    justify-content:center;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:700;
+    opacity:0.45;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .legend-item.active{
+    opacity:1;
+    transform:scale(1.02);
+  }
+  .legend-item .icon{
+    width:18px;height:18px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;
+    flex-shrink:0;
+    color:#fff;
+  }
+  .legend-item.winner{ background:rgba(47,168,79,0.15); }
+  .legend-item.winner .icon{ background:var(--green); }
+  .legend-item.potential{ background:rgba(242,183,5,0.15); }
+  .legend-item.potential .icon{ background:var(--yellow); color:#3a2a00;}
+  .legend-item.loser{ background:rgba(226,67,43,0.15); }
+  .legend-item.loser .icon{ background:var(--red); }
+
+  .total-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:12px;
+    padding:14px 22px;
+    min-width:150px;
+    transition:background .25s ease, border-color .25s ease;
+  }
+  .total-box .label{
+    font-size:13px;
+    color:#cfe0ff;
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  .total-box .value{
+    font-size:34px;
+    font-weight:900;
+    color:var(--gold);
+    transition:color .25s ease;
+  }
+  .total-box .value span{
+    font-size:18px;
+    color:#cfe0ff;
+  }
+  .total-box.total-red{
+    background:rgba(226,67,43,0.18);
+    border-color:var(--red);
+  }
+  .total-box.total-red .value{ color:#ff8a75; }
+  .total-box.total-yellow{
+    background:rgba(242,183,5,0.18);
+    border-color:var(--yellow);
+  }
+  .total-box.total-yellow .value{ color:#ffd75e; }
+  .total-box.total-green{
+    background:rgba(47,168,79,0.18);
+    border-color:var(--green);
+  }
+  .total-box.total-green .value{ color:#5be385; }
+  .reset-btn{
+    margin-top:16px;
+    width:100%;
+    padding:10px;
+    background:transparent;
+    border:1.5px solid rgba(255,255,255,0.3);
+    color:#cfe0ff;
+    border-radius:8px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    transition:background .2s ease;
+  }
+  .reset-btn:hover{
+    background:rgba(255,255,255,0.08);
+  }
+
+  @media (max-width:560px){
+    .row{grid-template-columns: 1fr;}
+    .col-crit{justify-content:center; text-align:center; padding-bottom:2px;}
+    .col-opts{padding-bottom:4px;}
+    .col-score{padding-top:0;}
+    .footer{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>بطاقة تقييم المنتج (The Product Scorecard)</h1>
+    <p>قيّم منتجك رقميًا من 10 لضمان نجاحه قبل الإطلاق</p>
+  </div>
+
+  <div class="table-wrap">
+    <div class="row head">
+      <div class="col-crit">المعيار (Criterion)</div>
+      <div class="col-opts">الدرجة (Score 0-2)</div>
+      <div class="col-score">نقاطك</div>
+    </div>
+
+    <div class="row" data-index="0">
+      <div class="col-crit"><span class="crit-num">1.</span> حل لمشكلة (Problem Solver)</div>
+      <div class="col-opts">
+        <div class="opt-btn luxury" data-points="0">رفاهية <span class="pts">0</span></div>
+        <div class="opt-btn mid" data-points="1">متوسط <span class="pts">1</span></div>
+        <div class="opt-btn pain" data-points="2">ألم عاجل <span class="pts">2</span></div>
+      </div>
+      <div class="col-score"><span class="score-badge">__ / 2</span></div>
+    </div>
+
+    <div class="row" data-index="1">
+      <div class="col-crit"><span class="crit-num">2.</span> عامل الإبهار (Wow Factor)</div>
+      <div class="col-opts">
+        <div class="opt-btn luxury" data-points="0">عادي <span class="pts">0</span></div>
+        <div class="opt-btn mid" data-points="1">جيد <span class="pts">1</span></div>
+        <div class="opt-btn pain" data-points="2">يوقف الإصبع <span class="pts">2</span></div>
+      </div>
+      <div class="col-score"><span class="score-badge">__ / 2</span></div>
+    </div>
+
+    <div class="row" data-index="2">
+      <div class="col-crit"><span class="crit-num">3.</span> الهامش الربحي (Healthy Margin)</div>
+      <div class="col-opts">
+        <div class="opt-btn luxury" data-points="0">ضعيف <span class="pts">0</span></div>
+        <div class="opt-btn mid" data-points="1">مقبول <span class="pts">1</span></div>
+        <div class="opt-btn pain" data-points="2">ممتاز <span class="pts">2</span></div>
+      </div>
+      <div class="col-score"><span class="score-badge">__ / 2</span></div>
+    </div>
+
+    <div class="row" data-index="3">
+      <div class="col-crit"><span class="crit-num">4.</span> المنافسة (Competition)</div>
+      <div class="col-opts">
+        <div class="opt-btn luxury" data-points="0">سوق مزحوم <span class="pts">0</span></div>
+        <div class="opt-btn mid" data-points="1">متوسطة <span class="pts">1</span></div>
+        <div class="opt-btn pain" data-points="2">فجوة <span class="pts">2</span></div>
+      </div>
+      <div class="col-score"><span class="score-badge">__ / 2</span></div>
+    </div>
+
+    <div class="row" data-index="4">
+      <div class="col-crit"><span class="crit-num">5.</span> توفر المحتوى (Content)</div>
+      <div class="col-opts">
+        <div class="opt-btn luxury" data-points="0">نادر/سيء <span class="pts">0</span></div>
+        <div class="opt-btn mid" data-points="1">محدود <span class="pts">1</span></div>
+        <div class="opt-btn pain" data-points="2">متوفر عالي الجودة <span class="pts">2</span></div>
+      </div>
+      <div class="col-score"><span class="score-badge">__ / 2</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="legend">
+      <div class="legend-item winner" id="legend-winner">
+        <span class="icon">✓</span> 8-10: منتج رابح - Winner - ابدأ فورًا!
+      </div>
+      <div class="legend-item potential" id="legend-potential">
+        <span class="icon">!</span> 5-7: منتج محتمل - Potential - يحتاج تحسين العرض/السعر.
+      </div>
+      <div class="legend-item loser" id="legend-loser">
+        <span class="icon">✕</span> 0-4: منتج خاسر - Loser - لا تضيع وقتك.
+      </div>
+    </div>
+    <div class="total-box" id="total-box">
+      <div class="label">المجموع النهائي (Total Score)</div>
+      <div class="value"><span id="total-val">__</span><span> / 10</span></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="reset-btn">إعادة التصفير (Reset)</button>
+</div>
+
+<script>
+  const rows = document.querySelectorAll('.row[data-index]');
+  const scores = {};
+
+  function updateTotal(){
+    const total = Object.values(scores).reduce((a,b)=>a+b, 0);
+    const totalEl = document.getElementById('total-val');
+    const totalBox = document.getElementById('total-box');
+    const hasAny = Object.keys(scores).length > 0;
+    totalEl.textContent = hasAny ? total : '__';
+
+    totalBox.classList.remove('total-red','total-yellow','total-green');
+    if(hasAny){
+      if(total >= 8) totalBox.classList.add('total-green');
+      else if(total >= 5) totalBox.classList.add('total-yellow');
+      else totalBox.classList.add('total-red');
+    }
+
+    const winner = document.getElementById('legend-winner');
+    const potential = document.getElementById('legend-potential');
+    const loser = document.getElementById('legend-loser');
+    winner.classList.remove('active');
+    potential.classList.remove('active');
+    loser.classList.remove('active');
+
+    if(Object.keys(scores).length === rows.length){
+      if(total >= 8) winner.classList.add('active');
+      else if(total >= 5) potential.classList.add('active');
+      else loser.classList.add('active');
+    }
+  }
+
+  rows.forEach(row=>{
+    const idx = row.dataset.index;
+    const opts = row.querySelectorAll('.opt-btn');
+    const badge = row.querySelector('.score-badge');
+
+    opts.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        opts.forEach(o=>o.classList.remove('selected'));
+        btn.classList.add('selected');
+        const pts = parseInt(btn.dataset.points, 10);
+        scores[idx] = pts;
+        badge.textContent = pts + ' / 2';
+        badge.classList.remove('score-red','score-yellow','score-green');
+        badge.classList.add('filled');
+        if(pts === 2) badge.classList.add('score-green');
+        else if(pts === 1) badge.classList.add('score-yellow');
+        else badge.classList.add('score-red');
+        updateTotal();
+      });
+    });
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', ()=>{
+    rows.forEach(row=>{
+      const idx = row.dataset.index;
+      row.querySelectorAll('.opt-btn').forEach(o=>o.classList.remove('selected'));
+      row.querySelector('.score-badge').textContent = '__ / 2';
+      row.querySelector('.score-badge').classList.remove('filled','score-red','score-yellow','score-green');
+      delete scores[idx];
+    });
+    updateTotal();
+  });
+</script>
+</body>
+</html>
